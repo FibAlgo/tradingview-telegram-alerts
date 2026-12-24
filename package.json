@@ -1,0 +1,27 @@
+{
+  "name": "tradingview-telegram-alerts",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "miniflare": "^4.0.0",
+    "wrangler": "^4.102.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "BOT_TOKEN": {
+        "description": "The token of your bot, from [@BotFather](https://t.me/BotFather)"
+      },
+      "CHAT_ID": {
+        "description": "Where the alerts go: your own ID, a group ID such as -1001234567890, or @yourchannel"
+      },
+      "SECRET": {
+        "description": "A long random word, letters and digits only. It is the last part of your webhook address"
+      }
+    }
+  }
+}
