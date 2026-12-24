@@ -10,14 +10,14 @@ Get your TradingView alerts as Telegram messages from your own bot: in a private
 
 ## Which way?
 
-| | 1. Straight to Telegram | 2. Through a Cloudflare Worker |
+| | 1. Straight to Telegram | 2. Through a small free script on Cloudflare |
 |---|---|---|
 | Setup | paste an address and JSON | one file, free Cloudflare and GitHub accounts |
 | Your bot token is stored | in the TradingView alert | in your Cloudflare account |
 | Alert text | has to be JSON | anything |
-| Telegram says “wait” | the alert is lost | waits up to 25 seconds, then sends |
+| Too many messages at once | Telegram refuses, the alert is lost | waits up to 25 seconds, then sends. If that isn't enough, TradingView tries again, up to 3 times |
 | More than 4,096 characters | Telegram refuses it | split into several messages |
-| Same text to the same chat within 20 seconds | arrives again | arrives once |
+| Same text to the same chat within 20 seconds | arrives again | arrives once, so put `{{ticker}}` in the text |
 
 Way 1 is enough for a few alerts of your own. Take way 2 if the indicator writes the alert text itself (“Any alert() function call”), if many alerts go to one group, or if you do not want the token in TradingView.
 
@@ -82,6 +82,8 @@ Channel:
 
 TradingView fills in the [placeholders](https://www.tradingview.com/support/solutions/43000531021-how-to-use-a-variable-value-in-alert/). `{{timenow}}` is in UTC. To try it out, set an alert very close to the current price.
 
+TradingView remembers the **Webhook URL** box: your next alert opens with it already ticked. Untick it if that alert shouldn't go to Telegram.
+
 **Three things break the JSON, and TradingView does not warn you:**
 
 - a real line break inside the text. Write `\n` instead.
@@ -133,6 +135,8 @@ npx wrangler secret put SECRET
 Two more settings are optional. Add them in Cloudflare as secrets, in the settings of your Worker under Variables and Secrets: `THREAD_ID`, the topic number, and `REPEAT_SECONDS`, the time in which the same text is sent only once (20, or 0 to turn it off). Two copies in the very same moment can still both arrive.
 
 ## No message?
+
+Stuck? Ask in [our Telegram group](https://t.me/FibAlgoCommunity) or [open an issue](https://github.com/FibAlgo/tradingview-telegram-alerts/issues). Leave your bot token out.
 
 TradingView shows the result of every webhook in the alert log:
 

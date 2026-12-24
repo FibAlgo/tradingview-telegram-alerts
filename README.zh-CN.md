@@ -10,14 +10,14 @@
 
 ## 选哪种方式？
 
-| | 方式一：直接发到 Telegram | 方式二：经过 Cloudflare Worker |
+| | 方式一：直接发到 Telegram | 方式二：经过 Cloudflare 上的一个免费小脚本 |
 |---|---|---|
 | 设置 | 粘贴一个地址和 JSON | 一个文件，免费的 Cloudflare 和 GitHub 账户 |
 | 机器人令牌保存在 | TradingView 的警报里 | 你的 Cloudflare 账户里 |
 | 警报内容 | 必须是 JSON | 任意文字 |
-| Telegram 要求“等一下” | 这条警报会丢失 | 最多等 25 秒再发送 |
+| 短时间内消息太多，被 Telegram 限流 | 这条警报会丢失 | 最多等 25 秒再发送。如果还不够，TradingView 会再试，最多三次 |
 | 超过 4096 个字符 | Telegram 拒收 | 拆成几条消息 |
-| 20 秒内发往同一聊天的相同文字 | 会再收到一次 | 只收到一次 |
+| 20 秒内内容相同的警报 | 会再收到一次 | 只收到一次，所以请在文字里写上 `{{ticker}}` |
 
 自己用、警报不多，方式一就够了。如果警报文字由指标自己生成（“Any alert() function call”，即任何 alert() 函数调用）、很多警报发到同一个群，或者你不想把令牌放在 TradingView，请用方式二。
 
@@ -82,6 +82,8 @@ https://api.telegram.org/botYOUR_TOKEN/sendMessage
 
 TradingView 会自动填入[占位符](https://www.tradingview.com/support/solutions/43000531021-how-to-use-a-variable-value-in-alert/)的值。`{{timenow}}` 是 UTC 时间。想马上试一下，可以把警报设在离当前价格很近的地方。
 
+TradingView 会记住 **Webhook URL** 这个选项：下次新建警报时，它已经勾选好了。如果那条警报不该发到 Telegram，请取消勾选。
+
 **有三种情况会让 JSON 失效，而 TradingView 不会提醒你：**
 
 - 文字里直接按了回车换行。请写成 `\n`。
@@ -133,6 +135,8 @@ npx wrangler secret put SECRET
 还有两个可选设置，请在 Cloudflare 里你的 Worker 的设置中，在 Variables and Secrets 下以 Secret 类型添加：`THREAD_ID` 是话题编号；`REPEAT_SECONDS` 是去重时间，在这段时间内相同的文字只发一次（默认 20 秒，填 0 关闭）。完全同一时刻到达的两条相同警报，仍可能都发出去。
 
 ## 没收到消息？
+
+卡住了？可以在[我们的 Telegram 群](https://t.me/FibAlgoCommunity)里用中文提问，或者[提一个 issue](https://github.com/FibAlgo/tradingview-telegram-alerts/issues)。不要写出你的机器人令牌。
 
 TradingView 的警报日志会显示每次 Webhook 的结果：
 
